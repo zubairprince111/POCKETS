@@ -107,6 +107,59 @@
         "category",
         "amount"
       ]
+    },
+    "Loan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Loan",
+      "type": "object",
+      "description": "Represents a loan taken by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the loan entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Loan)"
+        },
+        "lenderName": {
+          "type": "string",
+          "description": "Name of the person or institution that gave the loan."
+        },
+        "initialAmount": {
+          "type": "number",
+          "description": "The total amount of the loan taken."
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "The amount of the loan that has been paid back."
+        },
+        "loanDate": {
+          "type": "string",
+          "description": "The date the loan was taken (YYYY-MM-DD)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the loan.",
+          "enum": [
+            "active",
+            "paid"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "An optional note about the loan."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "lenderName",
+        "initialAmount",
+        "amountPaid",
+        "loanDate",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -169,6 +222,26 @@
             {
               "name": "dailyExpenseId",
               "description": "The unique identifier for the daily expense entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/loans/{loanId}",
+        "definition": {
+          "entityName": "Loan",
+          "schema": {
+            "$ref": "#/backend/entities/Loan"
+          },
+          "description": "Stores loan information for a user. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching the Firebase Auth UID."
+            },
+            {
+              "name": "loanId",
+              "description": "The unique identifier for the loan entry."
             }
           ]
         }

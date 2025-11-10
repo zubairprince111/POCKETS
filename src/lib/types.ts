@@ -35,3 +35,14 @@ export type UserProfile = {
   email: string;
   avatarUrl?: string;
 };
+
+export type Loan = {
+  id: string;
+  userId: string;
+  lenderName: string;
+  initialAmount: number;
+  amountPaid: number;
+  loanDate: Date;
+  status: 'active' | 'paid';
+  note?: string;
+}

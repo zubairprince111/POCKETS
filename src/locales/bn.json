@@ -39,5 +39,6 @@
   "budgetUpdatedDesc": "আপনার মাসিক বাজেট সংরক্ষণ করা হয়েছে।",
   "deleteMonth": "মাস মুছুন",
   "editBudget": "বাজেট সম্পাদনা করুন",
-  "recentExpenses": "সাম্প্রতিক লেনদেন"
+  "recentExpenses": "সাম্প্রতিক লেনদেন",
+  "loans": "ঋণ"
 }

@@ -19,7 +19,7 @@ import { Separator } from '@/components/ui/separator';
 import { UserNav } from './UserNav';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
 import { Button } from '../ui/button';
-import { Bell, Book, LayoutDashboard, Settings, Wallet } from 'lucide-react';
+import { Bell, HandCoins, LayoutDashboard } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -28,9 +28,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
-    // { href: '/dashboard/expenses', icon: Wallet, label: t('expenses') },
-    // { href: '/dashboard/reports', icon: Book, label: t('reports') },
-    // { href: '/dashboard/settings', icon: Settings, label: t('settings') },
+    { href: '/dashboard/loans', icon: HandCoins, label: t('loans') },
   ];
 
   return (
