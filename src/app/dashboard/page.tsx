@@ -6,7 +6,7 @@ import { collection, query, where, Timestamp, serverTimestamp, doc, writeBatch }
 import { useFirestore } from '@/firebase/provider';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { useMemo, useState, useCallback } from 'react';
-import { subDays, format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns';
+import { format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 import { BudgetSetup } from '@/components/dashboard/BudgetSetup';
@@ -51,24 +51,6 @@ export default function DashboardPage() {
   }, [rawExpensesData]);
 
   const monthlyInfo = useMemo(() => (monthlyInfoData && monthlyInfoData.length > 0) ? monthlyInfoData[0] : null, [monthlyInfoData]);
-
-  const dailyChartData = useMemo(() => {
-    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
-    
-    // Only consider expenses from the currently selected month for the 7-day chart
-    const currentMonthExpenses = expenses.filter(e => e.date && format(e.date, 'yyyy-MM') === format(selectedDate, 'yyyy-MM'));
-    
-    return last7Days.map(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const dayExpenses = currentMonthExpenses.filter(e => e.date && format(e.date, 'yyyy-MM-dd') === dateStr);
-      const total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
-      return {
-        date: format(day, 'EEE'),
-        fullDate: format(day, 'MMM d'),
-        total: total,
-      };
-    });
-  }, [expenses, selectedDate]);
 
   const totalDailyExpenses = useMemo(() => 
     expenses.reduce((sum, expense) => sum + expense.amount, 0),
@@ -208,7 +190,6 @@ export default function DashboardPage() {
     <DashboardClient 
       monthlyInfo={monthlyInfo}
       expenses={expenses}
-      dailyChartData={dailyChartData}
       onAddExpense={handleAddExpense}
       onPreviousMonth={handlePreviousMonth}
       onNextMonth={handleNextMonth}

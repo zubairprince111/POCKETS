@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { StatCard } from './StatCard';
-import { DailyExpensesChart } from './DailyExpensesChart';
+import { MoneyJar } from './MoneyJar';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
 import { AddExpenseDialog } from './AddExpenseDialog';
 import { EditBudgetDialog } from './EditBudgetDialog';
@@ -37,7 +37,6 @@ interface DailyChartData {
 interface DashboardClientProps {
   monthlyInfo: MonthlyInfo;
   expenses: Expense[];
-  dailyChartData: DailyChartData[];
   onAddExpense: (newExpenseData: Omit<Expense, 'id' | 'userId'>) => void;
   onUpdateBudget: (budgetData: { monthlyBudget: number; monthlyFixedCost: number }) => void;
   onPreviousMonth: () => void;
@@ -52,7 +51,6 @@ interface DashboardClientProps {
 export function DashboardClient({ 
   monthlyInfo, 
   expenses, 
-  dailyChartData, 
   onAddExpense,
   onUpdateBudget,
   onPreviousMonth,
@@ -190,7 +188,7 @@ export function DashboardClient({
       
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-3">
-          <DailyExpensesChart data={dailyChartData} />
+           <MoneyJar totalBudget={monthlyInfo.monthlyBudget} totalSpent={totalSpent} />
         </div>
         <div className="lg:col-span-2">
             <CategorySpendPieChart expenses={expenses} />
