@@ -70,7 +70,7 @@ export function MoneyJar({ totalBudget, totalSpent }: MoneyJarProps) {
                 <div className="relative">
                     <JarIcon className="w-28 h-auto text-foreground/50" />
                     <div 
-                        className="absolute bottom-[2px] left-[2px] right-[2px] rounded-b-[10px] overflow-hidden"
+                        className="absolute bottom-[2px] left-[2px] right-[2px] overflow-hidden rounded-b-[10px]"
                         style={{ height: `${jarHeight}px` }}
                     >
                         <div
