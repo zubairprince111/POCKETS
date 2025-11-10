@@ -19,11 +19,12 @@ export type Expense = {
 };
 
 export type MonthlyInfo = {
+  id: string;
   userId: string;
   month: string; // YYYY-MM
   monthlyBudget: number;
   monthlyFixedCost: number;
-  dailyLimitAmount?: number;
+  dailyLimitAmount: number;
   dailyLimitEnabled: boolean;
 };
 

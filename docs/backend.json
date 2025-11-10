@@ -66,9 +66,7 @@
         "userId",
         "month",
         "monthlyBudget",
-        "monthlyFixedCost",
-        "dailyLimitAmount",
-        "dailyLimitEnabled"
+        "monthlyFixedCost"
       ]
     },
     "DailyExpense": {
@@ -107,8 +105,7 @@
         "userId",
         "date",
         "category",
-        "amount",
-        "note"
+        "amount"
       ]
     }
   },
