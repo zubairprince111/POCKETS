@@ -1,8 +1,8 @@
 'use client'
 
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
-import { useUser, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
-import { collection, query, where, Timestamp, serverTimestamp, doc } from 'firebase/firestore';
+import { useUser, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, Timestamp, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { useMemo, useState, useCallback } from 'react';
@@ -114,6 +114,39 @@ export default function DashboardPage() {
     });
   }, [user, firestore, monthStr, t, toast]);
 
+  const handleDeleteMonth = useCallback(async () => {
+    if (!user || !firestore || !monthlyInfo || !rawExpensesData) return;
+
+    try {
+        const batch = writeBatch(firestore);
+
+        // Delete the monthlyInfo document
+        const monthlyInfoRef = doc(firestore, `users/${user.uid}/monthlyInfo`, monthlyInfo.id);
+        batch.delete(monthlyInfoRef);
+
+        // Delete all expenses for the month
+        rawExpensesData.forEach(expense => {
+            const expenseRef = doc(firestore, `users/${user.uid}/dailyExpenses`, expense.id);
+            batch.delete(expenseRef);
+        });
+
+        await batch.commit();
+
+        toast({
+            title: "Month Deleted",
+            description: `The data for ${format(selectedDate, 'MMMM yyyy')} has been deleted.`,
+        });
+    } catch (error) {
+        console.error("Error deleting month data: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not delete month data. Please try again.",
+        });
+    }
+  }, [user, firestore, monthlyInfo, rawExpensesData, selectedDate, t, toast]);
+
+
   const handlePreviousMonth = () => {
     setSelectedDate(prevDate => subMonths(prevDate, 1));
   };
@@ -145,6 +178,7 @@ export default function DashboardPage() {
       onPreviousMonth={handlePreviousMonth}
       onNextMonth={handleNextMonth}
       selectedDate={selectedDate}
+      onDeleteMonth={handleDeleteMonth}
     />
   );
 }

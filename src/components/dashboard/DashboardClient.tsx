@@ -1,9 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Download, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Download, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { StatCard } from './StatCard';
 import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
@@ -29,6 +40,7 @@ interface DashboardClientProps {
   onPreviousMonth: () => void;
   onNextMonth: () => void;
   selectedDate: Date;
+  onDeleteMonth: () => void;
 }
 
 export function DashboardClient({ 
@@ -38,7 +50,8 @@ export function DashboardClient({
   onAddExpense,
   onPreviousMonth,
   onNextMonth,
-  selectedDate
+  selectedDate,
+  onDeleteMonth
 }: DashboardClientProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -146,6 +159,26 @@ export function DashboardClient({
                 <Download className="mr-2 h-4 w-4" />
                 {t('downloadReport')}
             </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive-outline">
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    {t('deleteMonth')}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the budget and all associated expenses for {format(selectedDate, "MMMM yyyy")}.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={onDeleteMonth} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">Continue</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
