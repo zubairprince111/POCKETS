@@ -10,7 +10,6 @@ import { format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 import { BudgetSetup } from '@/components/dashboard/BudgetSetup';
-import { getWifeyFeedback, WifeyFeedbackInput } from '@/ai/flows/wifey-flow';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -19,8 +18,6 @@ export default function DashboardPage() {
   const { t, language } = useLanguage();
 
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [wifeyIsLoading, setWifeyIsLoading] = useState(false);
-  const [wifeyComment, setWifeyComment] = useState<string | null>(null);
 
   const monthStr = format(selectedDate, 'yyyy-MM');
 
@@ -93,34 +90,6 @@ export default function DashboardPage() {
       title: t('expenseAdded'),
       description: t('expenseAddedDesc'),
     });
-
-    setWifeyIsLoading(true);
-    setWifeyComment(null);
-
-    try {
-        const wifeyInput: WifeyFeedbackInput = {
-            language: language,
-            newExpense: {
-                amount: newExpenseData.amount,
-                category: newExpenseData.category,
-                note: newExpenseData.note
-            },
-            budget: {
-                monthlyBudget: monthlyInfo.monthlyBudget,
-                monthlyFixedCost: monthlyInfo.monthlyFixedCost,
-                totalSpent: totalSpent + newExpenseData.amount,
-            },
-            recentExpenses: expenses.slice(0, 5).map(e => ({ amount: e.amount, category: e.category, date: e.date.toISOString(), note: e.note }))
-        }
-
-        const feedback = await getWifeyFeedback(wifeyInput);
-        setWifeyComment(feedback.comment);
-    } catch (error) {
-        console.error("Error getting Wifey feedback: ", error);
-        setWifeyComment("Sorry, I'm having a little trouble thinking right now.");
-    } finally {
-        setWifeyIsLoading(false);
-    }
 
   }, [user, firestore, t, toast, monthlyInfo, language, totalSpent, expenses]);
 
@@ -199,12 +168,10 @@ export default function DashboardPage() {
 
   const handlePreviousMonth = () => {
     setSelectedDate(prevDate => subMonths(prevDate, 1));
-    setWifeyComment(null);
   };
   
   const handleNextMonth = () => {
     setSelectedDate(prevDate => addMonths(prevDate, 1));
-    setWifeyComment(null);
   };
 
   const isLoading = isUserLoading || monthlyInfoLoading || expensesLoading;
@@ -234,8 +201,6 @@ export default function DashboardPage() {
       totalSpent={totalSpent}
       remainingBalance={remainingBalance}
       isNextMonthInFuture={isNextMonthInFuture}
-      wifeyComment={wifeyComment}
-      wifeyIsLoading={wifeyIsLoading}
     />
   );
 }
