@@ -40,5 +40,9 @@
   "deleteMonth": "মাস মুছুন",
   "editBudget": "বাজেট সম্পাদনা করুন",
   "recentExpenses": "সাম্প্রতিক লেনদেন",
-  "loans": "ঋণ"
+  "loans": "ঋণ",
+  "loansTaken": "নেওয়া ঋণ",
+  "loansGiven": "দেওয়া ঋণ"
 }
+
+    

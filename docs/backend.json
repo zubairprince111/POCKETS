@@ -160,6 +160,59 @@
         "loanDate",
         "status"
       ]
+    },
+    "LoanGiven": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LoanGiven",
+      "type": "object",
+      "description": "Represents a loan given by a user to someone else.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the loan given entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N LoanGiven)"
+        },
+        "borrowerName": {
+          "type": "string",
+          "description": "Name of the person or institution that received the loan."
+        },
+        "initialAmount": {
+          "type": "number",
+          "description": "The total amount of the loan given."
+        },
+        "amountRepaid": {
+          "type": "number",
+          "description": "The amount of the loan that has been paid back."
+        },
+        "loanDate": {
+          "type": "string",
+          "description": "The date the loan was given (YYYY-MM-DD)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the loan.",
+          "enum": [
+            "active",
+            "paid"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "An optional note about the loan."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "borrowerName",
+        "initialAmount",
+        "amountRepaid",
+        "loanDate",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -245,8 +298,30 @@
             }
           ]
         }
+      },
+      {
+        "path": "/users/{userId}/loansGiven/{loanGivenId}",
+        "definition": {
+          "entityName": "LoanGiven",
+          "schema": {
+            "$ref": "#/backend/entities/LoanGiven"
+          },
+          "description": "Stores information about loans given by the user. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching the Firebase Auth UID."
+            },
+            {
+              "name": "loanGivenId",
+              "description": "The unique identifier for the loan given entry."
+            }
+          ]
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to ensure security, scalability, and ease of debugging, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. Authorization independence is achieved by structuring data in a way that avoids hierarchical `get()` calls in security rules. This is accomplished using Path-Based ownership. The structure is segregated to maintain a homogeneous security posture within each collection. This data model enables list operations. Multi-language support is handled within the application and does not affect the database structure. The user's authentication language preference is stored in the user document if this needed to be stored."
   }
 }
+
+    

@@ -40,5 +40,9 @@
   "deleteMonth": "Delete Month",
   "editBudget": "Edit Budget",
   "recentExpenses": "Recent Expenses",
-  "loans": "Loans"
+  "loans": "Loans",
+  "loansTaken": "Loans Taken",
+  "loansGiven": "Loans Given"
 }
+
+    

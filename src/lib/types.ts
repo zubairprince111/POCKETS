@@ -46,3 +46,16 @@ export type Loan = {
   status: 'active' | 'paid';
   note?: string;
 }
+
+export type LoanGiven = {
+  id: string;
+  userId: string;
+  borrowerName: string;
+  initialAmount: number;
+  amountRepaid: number;
+  loanDate: Date;
+  status: 'active' | 'paid';
+  note?: string;
+}
+
+    

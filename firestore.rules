@@ -124,5 +124,32 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
+     
+    /**
+     * @description Enforces access control for loans given entries.
+     * @path /users/{userId}/loansGiven/{loanGivenId}
+     * @allow (create) User with matching UID can create a loan given entry under their profile.
+     * @allow (get, update, delete) User with matching UID can read, update, or delete their loan given entry.
+     * @deny (create) User cannot create a loan given entry with a mismatched UID.
+     * @deny (get, update, delete) User cannot read, update, or delete another user's loan given entry.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/loansGiven/{loanGivenId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
   }
 }
+
+    
