@@ -15,16 +15,21 @@ import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { subDays, format } from 'date-fns';
 
+interface DailyChartData {
+  date: string;
+  fullDate: string;
+  total: number;
+}
 interface DashboardClientProps {
   initialData: {
     monthlyInfo: MonthlyInfo;
     expenses: Expense[];
   };
+  dailyChartData: DailyChartData[];
 }
 
-export function DashboardClient({ initialData }: DashboardClientProps) {
+export function DashboardClient({ initialData, dailyChartData }: DashboardClientProps) {
   const [monthlyInfo, setMonthlyInfo] = useState(initialData.monthlyInfo);
   const [expenses, setExpenses] = useState(initialData.expenses);
   const { t } = useLanguage();
@@ -121,27 +126,6 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         description: t('reportGeneratedDesc'),
     });
   }
-
-  const dailyChartData = useMemo(() => {
-    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
-    
-    return last7Days.map(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const dayExpenses = expenses.filter(e => {
-        // Ensure date is a valid Date object before formatting
-        if (e.date && typeof e.date.getMonth === 'function') {
-          return format(e.date, 'yyyy-MM-dd') === dateStr;
-        }
-        return false;
-      });
-      const total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
-      return {
-        date: format(day, 'EEE'),
-        fullDate: format(day, 'MMM d'),
-        total: total,
-      };
-    });
-  }, [expenses]);
   
   if (!monthlyInfo) {
       return <p>Loading dashboard...</p>
