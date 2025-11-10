@@ -8,6 +8,7 @@ import {
 import { useLanguage } from '@/hooks/useLanguage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { formatCurrency } from '@/lib/utils';
+import { useMemo } from 'react';
 
 interface DailyExpenseData {
     date: string;
@@ -19,8 +20,10 @@ interface DailyExpensesChartProps {
   data: DailyExpenseData[];
 }
 
-export function DailyExpensesChart({ data: chartData }: DailyExpensesChartProps) {
+export function DailyExpensesChart({ data }: DailyExpensesChartProps) {
   const { t } = useLanguage();
+
+  const chartData = useMemo(() => data, [data]);
 
   return (
     <Card>

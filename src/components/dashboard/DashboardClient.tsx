@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Download, PlusCircle } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
@@ -127,7 +127,13 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     
     return last7Days.map(day => {
       const dateStr = format(day, 'yyyy-MM-dd');
-      const dayExpenses = expenses.filter(e => format(e.date, 'yyyy-MM-dd') === dateStr);
+      const dayExpenses = expenses.filter(e => {
+        // Ensure date is a valid Date object before formatting
+        if (e.date && typeof e.date.getMonth === 'function') {
+          return format(e.date, 'yyyy-MM-dd') === dateStr;
+        }
+        return false;
+      });
       const total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
       return {
         date: format(day, 'EEE'),
