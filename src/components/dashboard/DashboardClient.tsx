@@ -27,6 +27,7 @@ import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
 import { format } from 'date-fns';
 import { RecentExpenses } from './RecentExpenses';
+import { WifeyCommentary } from './WifeyCommentary';
 
 interface DailyChartData {
   date: string;
@@ -46,6 +47,8 @@ interface DashboardClientProps {
   totalSpent: number;
   remainingBalance: number;
   isNextMonthInFuture: boolean;
+  wifeyComment: string | null;
+  wifeyIsLoading: boolean;
 }
 
 export function DashboardClient({ 
@@ -60,6 +63,8 @@ export function DashboardClient({
   totalSpent,
   remainingBalance,
   isNextMonthInFuture,
+  wifeyComment,
+  wifeyIsLoading
 }: DashboardClientProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -186,6 +191,8 @@ export function DashboardClient({
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>
       
+      <WifeyCommentary comment={wifeyComment} isLoading={wifeyIsLoading} />
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-3">
            <PocketVisual totalBudget={monthlyInfo.monthlyBudget} totalSpent={totalSpent} />
