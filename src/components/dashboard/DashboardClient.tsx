@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { StatCard } from './StatCard';
-import { MoneyJar } from './MoneyJar';
+import { PocketVisual } from './PocketVisual';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
 import { AddExpenseDialog } from './AddExpenseDialog';
 import { EditBudgetDialog } from './EditBudgetDialog';
@@ -188,7 +188,7 @@ export function DashboardClient({
       
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-3">
-           <MoneyJar totalBudget={monthlyInfo.monthlyBudget} totalSpent={totalSpent} />
+           <PocketVisual totalBudget={monthlyInfo.monthlyBudget} totalSpent={totalSpent} />
         </div>
         <div className="lg:col-span-2">
             <CategorySpendPieChart expenses={expenses} />
