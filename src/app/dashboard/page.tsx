@@ -1,41 +1,96 @@
+'use client'
+
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
-import type { Expense, MonthlyInfo } from '@/lib/types';
+import { useUser, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { useFirestore } from '@/firebase/provider';
+import type { Expense, MonthlyInfo, UserProfile } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
-// In a real application, this data would be fetched from Firestore
-// based on the authenticated user's ID and the current month.
 const getDashboardData = async (): Promise<{
-  monthlyInfo: MonthlyInfo;
+  monthlyInfo: MonthlyInfo | null;
   expenses: Expense[];
+  userProfile: UserProfile | null;
 }> => {
-  const today = new Date();
-  const monthStr = `${today.getFullYear()}-${(today.getMonth() + 1)
-    .toString()
-    .padStart(2, '0')}`;
-
-  const monthlyInfo: MonthlyInfo = {
-    userId: 'mock-user-id',
-    month: monthStr,
-    monthlyBudget: 15000,
-    monthlyFixedCost: 7000,
-    dailyLimitAmount: 200,
-    dailyLimitEnabled: true,
+  // This function will be replaced by live data fetching.
+  // For now, it returns empty/default data to avoid breaking the build.
+  return {
+    monthlyInfo: null,
+    expenses: [],
+    userProfile: null,
   };
-
-  const expenses: Expense[] = [
-    { id: '1', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 4)), category: 'food', amount: 250 },
-    { id: '2', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 4)), category: 'transport', amount: 60 },
-    { id: '3', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 3)), category: 'entertainment', amount: 500 },
-    { id: '4', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 2)), category: 'food', amount: 180 },
-    { id: '5', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 2)), category: 'internet', amount: 100 },
-    { id: '6', userId: 'mock-user-id', date: new Date(new Date().setDate(today.getDate() - 1)), category: 'food', amount: 220 },
-    { id: '7', userId: 'mock-user-id', date: today, category: 'transport', amount: 40 },
-    { id: '8', userId: 'mock-user-id', date: today, category: 'personalCare', amount: 150 },
-  ];
-
-  return { monthlyInfo, expenses };
 };
 
-export default async function DashboardPage() {
-  const data = await getDashboardData();
-  return <DashboardClient initialData={data} />;
+export default function DashboardPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const [initialData, setInitialData] = useState<{
+    monthlyInfo: MonthlyInfo | null;
+    expenses: Expense[];
+    userProfile: UserProfile | null;
+  }>({
+    monthlyInfo: null,
+    expenses: [],
+    userProfile: null,
+  });
+
+  const today = new Date();
+  const monthStr = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}`;
+
+  const monthlyInfoQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+      collection(firestore, `users/${user.uid}/monthlyInfo`),
+      where('month', '==', monthStr)
+    );
+  }, [firestore, user, monthStr]);
+
+  const expensesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+    return query(
+      collection(firestore, `users/${user.uid}/dailyExpenses`),
+      where('date', '>=', startOfMonth),
+      where('date', '<=', endOfMonth)
+    );
+  }, [firestore, user, today]);
+
+  const { data: monthlyInfoData, isLoading: monthlyInfoLoading } = useCollection<MonthlyInfo>(monthlyInfoQuery);
+  const { data: expensesData, isLoading: expensesLoading } = useCollection<Expense>(expensesQuery);
+  
+  useEffect(() => {
+    const expensesWithDates = expensesData?.map(e => ({...e, date: (e.date as any).toDate()})) || [];
+
+    let currentMonthlyInfo = monthlyInfoData?.[0] || null;
+    
+    if (!currentMonthlyInfo && user) {
+        currentMonthlyInfo = {
+            userId: user.uid,
+            month: monthStr,
+            monthlyBudget: 15000,
+            monthlyFixedCost: 7000,
+            dailyLimitAmount: 200,
+            dailyLimitEnabled: true,
+        };
+    }
+
+
+    setInitialData({
+      monthlyInfo: currentMonthlyInfo,
+      expenses: expensesWithDates,
+      userProfile: user ? { uid: user.uid, email: user.email!, name: user.displayName! } : null,
+    });
+  }, [monthlyInfoData, expensesData, user, monthStr]);
+
+
+  if (isUserLoading || monthlyInfoLoading || expensesLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return <div>Please log in to view your dashboard.</div>
+  }
+
+  return <DashboardClient initialData={initialData as any} />;
 }

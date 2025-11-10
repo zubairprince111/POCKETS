@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Download, PlusCircle } from 'lucide-react';
@@ -13,6 +13,8 @@ import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 interface DashboardClientProps {
   initialData: {
@@ -26,22 +28,41 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const [expenses, setExpenses] = useState(initialData.expenses);
   const { t } = useLanguage();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  useEffect(() => {
+    setMonthlyInfo(initialData.monthlyInfo);
+    setExpenses(initialData.expenses);
+  }, [initialData]);
 
   const totalDailyExpenses = useMemo(() => 
     expenses.reduce((sum, expense) => sum + expense.amount, 0),
     [expenses]
   );
   
-  const totalSpent = totalDailyExpenses + monthlyInfo.monthlyFixedCost;
-  const remainingBalance = monthlyInfo.monthlyBudget - totalSpent;
+  const totalSpent = totalDailyExpenses + (monthlyInfo?.monthlyFixedCost || 0);
+  const remainingBalance = (monthlyInfo?.monthlyBudget || 0) - totalSpent;
 
   const handleAddExpense = (newExpenseData: Omit<Expense, 'id' | 'userId'>) => {
+    if (!user) return;
+    const expenseWithTimestamp = {
+      ...newExpenseData,
+      userId: user.uid,
+      date: Timestamp.fromDate(newExpenseData.date),
+      createdAt: serverTimestamp(),
+    }
+    const expensesColRef = collection(firestore, `users/${user.uid}/dailyExpenses`);
+    addDocumentNonBlocking(expensesColRef, expenseWithTimestamp);
+    
+    // Optimistic update
     const newExpense: Expense = {
       ...newExpenseData,
-      id: (Math.random() * 1000).toString(),
-      userId: 'mock-user-id',
+      id: (Math.random() * 1000).toString(), // temporary id
+      userId: user.uid,
     };
     setExpenses(prev => [...prev, newExpense]);
+
     toast({
       title: t('expenseAdded'),
       description: t('expenseAddedDesc'),
@@ -49,6 +70,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   };
   
   const generateReport = () => {
+    if (!monthlyInfo) return;
     const doc = new jsPDF();
     
     doc.setFont('helvetica', 'bold');
@@ -97,6 +119,10 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         title: t('reportGenerated'),
         description: t('reportGeneratedDesc'),
     });
+  }
+  
+  if (!monthlyInfo) {
+      return <p>Loading dashboard...</p>
   }
 
   return (

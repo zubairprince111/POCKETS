@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +13,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth, useUser } from "@/firebase";
+import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase/provider";
+
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -31,13 +39,50 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export function SignupForm() {
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user) {
+      router.push("/dashboard");
+    }
+  }, [user, router]);
+
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Here you would handle form submission, e.g., call Firebase auth to create a user
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    if (!name || !email || !password) {
+        toast({
+            variant: "destructive",
+            title: "Missing fields",
+            description: "Please fill out all fields.",
+        });
+        return;
+    }
+    
+    initiateEmailSignUp(auth, email, password);
+    const unsubscribe = auth.onAuthStateChanged(newUser => {
+      if (newUser) {
+        const userRef = doc(firestore, "users", newUser.uid);
+        setDocumentNonBlocking(userRef, {
+            id: newUser.uid,
+            name: name,
+            email: email,
+        }, { merge: true });
+        unsubscribe();
+      }
+    });
+
     toast({
-      title: "Sign Up Submitted",
-      description: "In a real app, this would create your account.",
+      title: "Creating account...",
+      description: "Please wait a moment.",
     });
   };
 
@@ -48,6 +93,22 @@ export function SignupForm() {
       description: "In a real app, this would open the Google Sign-Up popup.",
     });
   };
+
+  if (isUserLoading || user) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
+                <CardDescription>
+                Start tracking your finances in seconds.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p>Loading...</p>
+            </CardContent>
+        </Card>
+    )
+  }
 
   return (
     <Card>
@@ -61,15 +122,15 @@ export function SignupForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Full Name</Label>
-            <Input id="name" type="text" placeholder="Your Name" required />
+            <Input id="name" name="name" type="text" placeholder="Your Name" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="you@example.com" required />
+            <Input id="email" name="email" type="email" placeholder="you@example.com" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Input id="password" name="password" type="password" required />
           </div>
           <Button type="submit" className="w-full">
             Create Account
