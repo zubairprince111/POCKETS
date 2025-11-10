@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
+import { Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
@@ -26,13 +26,19 @@ interface DashboardClientProps {
   expenses: Expense[];
   dailyChartData: DailyChartData[];
   onAddExpense: (newExpenseData: Omit<Expense, 'id' | 'userId'>) => void;
+  onPreviousMonth: () => void;
+  onNextMonth: () => void;
+  selectedDate: Date;
 }
 
 export function DashboardClient({ 
   monthlyInfo, 
   expenses, 
   dailyChartData, 
-  onAddExpense 
+  onAddExpense,
+  onPreviousMonth,
+  onNextMonth,
+  selectedDate
 }: DashboardClientProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -44,6 +50,12 @@ export function DashboardClient({
   
   const totalSpent = totalDailyExpenses + monthlyInfo.monthlyFixedCost;
   const remainingBalance = monthlyInfo.monthlyBudget - totalSpent;
+
+  const isNextMonthInFuture = useMemo(() => {
+    const nextMonth = new Date(selectedDate);
+    nextMonth.setMonth(nextMonth.getMonth() + 1, 1); // set to first day of next month
+    return nextMonth > new Date();
+  }, [selectedDate]);
   
   const generateReport = () => {
     const doc = new jsPDF();
@@ -117,6 +129,17 @@ export function DashboardClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
             <AddExpenseDialog onAddExpense={onAddExpense} />
+             <div className="flex items-center gap-1 rounded-lg border p-1">
+                <Button variant="ghost" size="icon" onClick={onPreviousMonth} aria-label="Previous month">
+                    <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <span className="w-28 text-center text-sm font-medium">
+                    {format(selectedDate, "MMMM yyyy")}
+                </span>
+                <Button variant="ghost" size="icon" onClick={onNextMonth} aria-label="Next month" disabled={isNextMonthInFuture}>
+                    <ChevronRight className="h-5 w-5" />
+                </Button>
+            </div>
         </div>
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={generateReport}>

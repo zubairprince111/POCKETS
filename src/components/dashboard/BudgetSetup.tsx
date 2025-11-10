@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/useLanguage';
+import { format } from 'date-fns';
 
 const budgetSchema = z.object({
     monthlyBudget: z.coerce.number().min(1, "Monthly budget must be greater than 0."),
@@ -18,9 +19,10 @@ type BudgetFormValues = z.infer<typeof budgetSchema>;
 
 interface BudgetSetupProps {
     onBudgetSetup: (data: BudgetFormValues) => void;
+    currentMonth: string; // YYYY-MM
 }
 
-export function BudgetSetup({ onBudgetSetup }: BudgetSetupProps) {
+export function BudgetSetup({ onBudgetSetup, currentMonth }: BudgetSetupProps) {
     const { t } = useLanguage();
 
     const form = useForm<BudgetFormValues>({
@@ -34,12 +36,14 @@ export function BudgetSetup({ onBudgetSetup }: BudgetSetupProps) {
     function onSubmit(values: BudgetFormValues) {
         onBudgetSetup(values);
     }
+    
+    const formattedMonth = format(new Date(currentMonth), "MMMM yyyy");
 
     return (
         <div className="flex justify-center items-center h-full">
             <Card className="w-full max-w-lg">
                 <CardHeader>
-                    <CardTitle>Set Up Your Monthly Budget</CardTitle>
+                    <CardTitle>Set Up Budget for {formattedMonth}</CardTitle>
                     <CardDescription>Let's get started by defining your budget for this month.</CardDescription>
                 </CardHeader>
                 <CardContent>
