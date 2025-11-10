@@ -20,6 +20,7 @@ import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
 import { AddExpenseDialog } from './AddExpenseDialog';
 import { EditBudgetDialog } from './EditBudgetDialog';
+import { QuickAddExpense } from './QuickAddExpense';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -43,6 +44,8 @@ interface DashboardClientProps {
   onNextMonth: () => void;
   selectedDate: Date;
   onDeleteMonth: () => void;
+  totalSpent: number;
+  remainingBalance: number;
 }
 
 export function DashboardClient({ 
@@ -54,18 +57,12 @@ export function DashboardClient({
   onPreviousMonth,
   onNextMonth,
   selectedDate,
-  onDeleteMonth
+  onDeleteMonth,
+  totalSpent,
+  remainingBalance,
 }: DashboardClientProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
-
-  const totalDailyExpenses = useMemo(() => 
-    expenses.reduce((sum, expense) => sum + expense.amount, 0),
-    [expenses]
-  );
-  
-  const totalSpent = totalDailyExpenses + monthlyInfo.monthlyFixedCost;
-  const remainingBalance = monthlyInfo.monthlyBudget - totalSpent;
 
   const isNextMonthInFuture = useMemo(() => {
     const nextMonth = new Date(selectedDate);
@@ -75,7 +72,8 @@ export function DashboardClient({
   
   const generateReport = () => {
     const doc = new jsPDF();
-    
+    const totalDailyExpenses = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
     doc.text('Monthly Expense Report', 105, 20, { align: 'center' });
@@ -193,6 +191,9 @@ export function DashboardClient({
         <StatCard title={t('spentThisMonth')} value={formatCurrency(totalSpent)} />
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>
+
+      <QuickAddExpense onAddExpense={onAddExpense} />
+      
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <DailyExpensesChart data={dailyChartData} />

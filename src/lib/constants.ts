@@ -14,3 +14,13 @@ export const CATEGORIES: {
   { value: 'entertainment', labelKey: 'entertainment', icon: Ticket },
   { value: 'others', labelKey: 'others', icon: MoreHorizontal },
 ];
+
+export const QUICK_ADD_EXPENSES: {
+  category: ExpenseCategory;
+  amount: number;
+}[] = [
+  { category: 'food', amount: 50 },
+  { category: 'food', amount: 100 },
+  { category: 'transport', amount: 20 },
+  { category: 'transport', amount: 50 },
+];

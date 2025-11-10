@@ -39,23 +39,18 @@ export default function DashboardPage() {
     );
   }, [firestore, user, selectedDate]);
 
-  const { data: monthlyInfoData, isLoading: monthlyInfoLoading, error: monthlyInfoError } = useCollection<MonthlyInfo>(monthlyInfoQuery);
-  const { data: rawExpensesData, isLoading: expensesLoading, error: expensesError } = useCollection<Expense>(expensesQuery);
+  const { data: monthlyInfoData, isLoading: monthlyInfoLoading } = useCollection<MonthlyInfo>(monthlyInfoQuery);
+  const { data: rawExpensesData, isLoading: expensesLoading } = useCollection<Expense>(expensesQuery);
   
   const expenses = useMemo(() => {
     if (!rawExpensesData) return [];
     return rawExpensesData.map(e => ({
         ...e,
-        date: e.date && (e.date as any).toDate ? (e.date as any).toDate() : new Date(),
+        date: e.date instanceof Timestamp ? e.date.toDate() : new Date(),
     })).sort((a,b) => b.date.getTime() - a.date.getTime());
   }, [rawExpensesData]);
 
-  const monthlyInfo = useMemo(() => {
-    if (monthlyInfoData && monthlyInfoData.length > 0) {
-      return monthlyInfoData[0];
-    }
-    return null;
-  }, [monthlyInfoData]);
+  const monthlyInfo = useMemo(() => (monthlyInfoData && monthlyInfoData.length > 0) ? monthlyInfoData[0] : null, [monthlyInfoData]);
 
   const dailyChartData = useMemo(() => {
     const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
@@ -72,6 +67,21 @@ export default function DashboardPage() {
       };
     });
   }, [expenses]);
+
+  const totalDailyExpenses = useMemo(() => 
+    expenses.reduce((sum, expense) => sum + expense.amount, 0),
+    [expenses]
+  );
+  
+  const totalSpent = useMemo(() => 
+    totalDailyExpenses + (monthlyInfo?.monthlyFixedCost || 0),
+    [totalDailyExpenses, monthlyInfo]
+  );
+
+  const remainingBalance = useMemo(() =>
+    (monthlyInfo?.monthlyBudget || 0) - totalSpent,
+    [monthlyInfo, totalSpent]
+  );
   
   const handleAddExpense = useCallback((newExpenseData: Omit<Expense, 'id' | 'userId'>) => {
     if (!user || !firestore) return;
@@ -197,6 +207,8 @@ export default function DashboardPage() {
       selectedDate={selectedDate}
       onDeleteMonth={handleDeleteMonth}
       onUpdateBudget={handleUpdateBudget}
+      totalSpent={totalSpent}
+      remainingBalance={remainingBalance}
     />
   );
 }
