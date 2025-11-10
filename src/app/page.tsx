@@ -28,7 +28,7 @@ export default function Home() {
                 <span className="text-primary">Pockets</span>
               </h1>
               <p className="mt-6 text-lg text-muted-foreground md:text-xl">
-                A simple, modern, and intuitive way for Bangladeshi students to track their monthly budget, daily expenses, and savings.
+                A simple, modern, and intuitive way for Bangladeshi Bachelors to track their monthly budget, daily expenses, and savings.
               </p>
               <div className="mt-10 flex justify-center gap-4">
                 <Button asChild size="lg">
