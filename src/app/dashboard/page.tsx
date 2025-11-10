@@ -6,7 +6,7 @@ import { collection, query, where, Timestamp, serverTimestamp } from 'firebase/f
 import { useFirestore } from '@/firebase/provider';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { useMemo, useState, useEffect } from 'react';
-import { subDays, format } from 'date-fns';
+import { subDays, format, startOfMonth, endOfMonth } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 
@@ -16,11 +16,8 @@ export default function DashboardPage() {
   const { toast } = useToast();
   const { t } = useLanguage();
 
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [monthlyInfo, setMonthlyInfo] = useState<MonthlyInfo | null>(null);
-
-  const today = new Date();
-  const monthStr = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}`;
+  const [currentDate] = useState(new Date());
+  const monthStr = format(currentDate, 'yyyy-MM');
 
   const monthlyInfoQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -32,45 +29,46 @@ export default function DashboardPage() {
 
   const expensesQuery = useMemoFirebase(() => {
     if (!user) return null;
-    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
     return query(
       collection(firestore, `users/${user.uid}/dailyExpenses`),
-      where('date', '>=', startOfMonth),
-      where('date', '<=', endOfMonth)
+      where('date', '>=', startOfMonth(currentDate)),
+      where('date', '<=', endOfMonth(currentDate))
     );
-  }, [firestore, user, today]);
+  }, [firestore, user, currentDate]);
 
   const { data: monthlyInfoData, isLoading: monthlyInfoLoading } = useCollection<MonthlyInfo>(monthlyInfoQuery);
-  const { data: expensesData, isLoading: expensesLoading } = useCollection<Expense>(expensesQuery);
+  const { data: rawExpensesData, isLoading: expensesLoading } = useCollection<Expense>(expensesQuery);
   
-  useEffect(() => {
-    if (expensesData) {
-      const expensesWithDates = expensesData.map(e => ({...e, date: (e.date as any).toDate()}));
-      setExpenses(expensesWithDates);
-    }
-  }, [expensesData]);
+  const expenses = useMemo(() => {
+    if (!rawExpensesData) return [];
+    // Convert Firestore Timestamps to JS Date objects
+    return rawExpensesData.map(e => ({
+        ...e,
+        date: (e.date as any).toDate ? (e.date as any).toDate() : e.date,
+    }));
+  }, [rawExpensesData]);
 
-  useEffect(() => {
-    if (monthlyInfoData) {
-      if (monthlyInfoData.length > 0) {
-        setMonthlyInfo(monthlyInfoData[0]);
-      } else if (user) {
-        setMonthlyInfo({
-            userId: user.uid,
-            month: monthStr,
-            monthlyBudget: 15000,
-            monthlyFixedCost: 7000,
-            dailyLimitAmount: 200,
-            dailyLimitEnabled: true,
-        });
-      }
+  const monthlyInfo = useMemo(() => {
+    if (monthlyInfoData && monthlyInfoData.length > 0) {
+      return monthlyInfoData[0];
     }
-  }, [monthlyInfoData, user, monthStr]);
+    if (user && !monthlyInfoLoading) {
+      // Create a default object if none exists, only after loading is complete.
+      return {
+          userId: user.uid,
+          month: monthStr,
+          monthlyBudget: 15000,
+          monthlyFixedCost: 7000,
+          dailyLimitAmount: 200,
+          dailyLimitEnabled: true,
+      };
+    }
+    return null;
+  }, [monthlyInfoData, user, monthStr, monthlyInfoLoading]);
 
 
   const dailyChartData = useMemo(() => {
-    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
+    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(currentDate, i)).reverse();
     return last7Days.map(day => {
       const dateStr = format(day, 'yyyy-MM-dd');
       const dayExpenses = expenses.filter(e => format(e.date, 'yyyy-MM-dd') === dateStr);
@@ -81,26 +79,30 @@ export default function DashboardPage() {
         total: total,
       };
     });
-  }, [expenses]);
+  }, [expenses, currentDate]);
   
+  const [optimisticExpenses, setOptimisticExpenses] = useState<Expense[]>([]);
+
+  const allExpenses = useMemo(() => [...expenses, ...optimisticExpenses], [expenses, optimisticExpenses]);
+
   const handleAddExpense = (newExpenseData: Omit<Expense, 'id' | 'userId'>) => {
-    if (!user) return;
-    const expenseWithTimestamp = {
+    if (!user || !firestore) return;
+    
+    const expenseToSave = {
       ...newExpenseData,
       userId: user.uid,
       date: Timestamp.fromDate(newExpenseData.date),
       createdAt: serverTimestamp(),
     }
     const expensesColRef = collection(firestore, `users/${user.uid}/dailyExpenses`);
-    addDocumentNonBlocking(expensesColRef, expenseWithTimestamp);
+    addDocumentNonBlocking(expensesColRef, expenseToSave);
     
-    // Optimistic update
-    const newExpense: Expense = {
+    const optimisticExpense: Expense = {
       ...newExpenseData,
       id: `optimistic-${Date.now()}`,
       userId: user.uid,
     };
-    setExpenses(prev => [...prev, newExpense]);
+    setOptimisticExpenses(prev => [...prev, optimisticExpense]);
 
     toast({
       title: t('expenseAdded'),
@@ -125,7 +127,7 @@ export default function DashboardPage() {
   return (
     <DashboardClient 
       monthlyInfo={monthlyInfo}
-      expenses={expenses}
+      expenses={allExpenses}
       dailyChartData={dailyChartData}
       onAddExpense={handleAddExpense}
     />

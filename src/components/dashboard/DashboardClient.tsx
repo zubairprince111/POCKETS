@@ -13,6 +13,7 @@ import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
+import { format } from 'date-fns';
 
 interface DailyChartData {
   date: string;
@@ -41,8 +42,8 @@ export function DashboardClient({
     [expenses]
   );
   
-  const totalSpent = totalDailyExpenses + (monthlyInfo.monthlyFixedCost || 0);
-  const remainingBalance = (monthlyInfo.monthlyBudget || 0) - totalSpent;
+  const totalSpent = totalDailyExpenses + monthlyInfo.monthlyFixedCost;
+  const remainingBalance = monthlyInfo.monthlyBudget - totalSpent;
   
   const generateReport = () => {
     const doc = new jsPDF();
@@ -86,6 +87,22 @@ export function DashboardClient({
       doc.text(`- ${categoryLabel}: ${formatCurrency(amount)}`, 18, y);
       y += 7;
     });
+
+    y += 10;
+    doc.setFont('helvetica', 'bold');
+    doc.text('All Expenses:', 14, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal');
+    expenses.forEach(expense => {
+        const categoryLabel = t(CATEGORIES.find(c => c.value === expense.category)?.labelKey || expense.category);
+        const dateString = format(expense.date, 'MMM d, yyyy');
+        doc.text(`- ${dateString}: ${categoryLabel} - ${formatCurrency(expense.amount)} ${expense.note ? `(${expense.note})` : ''}`, 18, y);
+        y+=7;
+        if (y > 280) {
+            doc.addPage();
+            y = 20;
+        }
+    })
 
     doc.save(`Pockets-Report-${monthlyInfo.month}.pdf`);
 
