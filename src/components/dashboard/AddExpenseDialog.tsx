@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -38,9 +38,10 @@ import { format } from 'date-fns';
 import { useLanguage } from '@/hooks/useLanguage';
 import { CATEGORIES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
-import type { Expense } from '@/lib/types';
+import type { Expense, ExpenseCategory } from '@/lib/types';
 import { expenseCategories } from '@/lib/types';
 
+const LAST_USED_CATEGORY_KEY = 'pockets-last-used-category';
 
 const expenseSchema = z.object({
     amount: z.coerce.number().min(1, "Amount must be greater than 0"),
@@ -69,8 +70,18 @@ export function AddExpenseDialog({ onAddExpense }: AddExpenseDialogProps) {
     },
   });
 
+  useEffect(() => {
+    if (open) {
+      const savedCategory = localStorage.getItem(LAST_USED_CATEGORY_KEY) as ExpenseCategory;
+      if (savedCategory && expenseCategories.includes(savedCategory)) {
+        form.setValue('category', savedCategory);
+      }
+    }
+  }, [open, form]);
+
   function onSubmit(values: ExpenseFormValues) {
     onAddExpense(values);
+    localStorage.setItem(LAST_USED_CATEGORY_KEY, values.category);
     form.reset();
     setOpen(false);
   }

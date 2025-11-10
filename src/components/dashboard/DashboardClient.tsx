@@ -20,7 +20,7 @@ import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
 import { AddExpenseDialog } from './AddExpenseDialog';
 import { EditBudgetDialog } from './EditBudgetDialog';
-import { QuickAddExpense } from './QuickAddExpense';
+import { FloatingAddExpense } from './FloatingAddExpense';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -191,8 +191,6 @@ export function DashboardClient({
         <StatCard title={t('spentThisMonth')} value={formatCurrency(totalSpent)} />
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>
-
-      <QuickAddExpense onAddExpense={onAddExpense} />
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-3">
@@ -202,6 +200,7 @@ export function DashboardClient({
           <CategorySpendPieChart expenses={expenses} />
         </div>
       </div>
+      <FloatingAddExpense onAddExpense={onAddExpense} />
     </div>
   );
 }
