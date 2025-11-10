@@ -38,5 +38,6 @@
   "budgetUpdated": "Budget Updated",
   "budgetUpdatedDesc": "Your monthly budget has been saved.",
   "deleteMonth": "Delete Month",
-  "editBudget": "Edit Budget"
+  "editBudget": "Edit Budget",
+  "recentExpenses": "Recent Expenses"
 }

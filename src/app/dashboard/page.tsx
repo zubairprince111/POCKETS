@@ -46,7 +46,7 @@ export default function DashboardPage() {
     if (!rawExpensesData) return [];
     return rawExpensesData.map(e => ({
         ...e,
-        date: e.date instanceof Timestamp ? e.date.toDate() : new Date(),
+        date: e.date instanceof Timestamp ? e.date.toDate() : new Date(e.date),
     })).sort((a,b) => b.date.getTime() - a.date.getTime());
   }, [rawExpensesData]);
 
@@ -54,7 +54,9 @@ export default function DashboardPage() {
 
   const dailyChartData = useMemo(() => {
     const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
-    const currentMonthExpenses = expenses.filter(e => e.date && format(e.date, 'yyyy-MM') === format(new Date(), 'yyyy-MM'));
+    
+    // Only consider expenses from the currently selected month for the 7-day chart
+    const currentMonthExpenses = expenses.filter(e => e.date && format(e.date, 'yyyy-MM') === format(selectedDate, 'yyyy-MM'));
     
     return last7Days.map(day => {
       const dateStr = format(day, 'yyyy-MM-dd');
@@ -66,7 +68,7 @@ export default function DashboardPage() {
         total: total,
       };
     });
-  }, [expenses]);
+  }, [expenses, selectedDate]);
 
   const totalDailyExpenses = useMemo(() => 
     expenses.reduce((sum, expense) => sum + expense.amount, 0),
@@ -82,6 +84,12 @@ export default function DashboardPage() {
     (monthlyInfo?.monthlyBudget || 0) - totalSpent,
     [monthlyInfo, totalSpent]
   );
+
+  const isNextMonthInFuture = useMemo(() => {
+    const nextMonth = new Date(selectedDate);
+    nextMonth.setMonth(nextMonth.getMonth() + 1, 1); // set to first day of next month
+    return nextMonth > new Date();
+  }, [selectedDate]);
   
   const handleAddExpense = useCallback((newExpenseData: Omit<Expense, 'id' | 'userId'>) => {
     if (!user || !firestore) return;
@@ -171,7 +179,7 @@ export default function DashboardPage() {
             description: "Could not delete month data. Please try again.",
         });
     }
-  }, [user, firestore, monthlyInfo, rawExpensesData, selectedDate, t, toast]);
+  }, [user, firestore, monthlyInfo, rawExpensesData, selectedDate, toast]);
 
 
   const handlePreviousMonth = () => {
@@ -209,6 +217,7 @@ export default function DashboardPage() {
       onUpdateBudget={handleUpdateBudget}
       totalSpent={totalSpent}
       remainingBalance={remainingBalance}
+      isNextMonthInFuture={isNextMonthInFuture}
     />
   );
 }

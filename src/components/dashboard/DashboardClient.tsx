@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Download, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
@@ -27,6 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
 import { format } from 'date-fns';
+import { RecentExpenses } from './RecentExpenses';
 
 interface DailyChartData {
   date: string;
@@ -46,6 +46,7 @@ interface DashboardClientProps {
   onDeleteMonth: () => void;
   totalSpent: number;
   remainingBalance: number;
+  isNextMonthInFuture: boolean;
 }
 
 export function DashboardClient({ 
@@ -60,15 +61,10 @@ export function DashboardClient({
   onDeleteMonth,
   totalSpent,
   remainingBalance,
+  isNextMonthInFuture,
 }: DashboardClientProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
-
-  const isNextMonthInFuture = useMemo(() => {
-    const nextMonth = new Date(selectedDate);
-    nextMonth.setMonth(nextMonth.getMonth() + 1, 1); // set to first day of next month
-    return nextMonth > new Date();
-  }, [selectedDate]);
   
   const generateReport = () => {
     const doc = new jsPDF();
@@ -192,14 +188,19 @@ export function DashboardClient({
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>
       
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-3">
           <DailyExpensesChart data={dailyChartData} />
         </div>
         <div className="lg:col-span-2">
-          <CategorySpendPieChart expenses={expenses} />
+            <CategorySpendPieChart expenses={expenses} />
         </div>
       </div>
+
+       <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
+        <RecentExpenses expenses={expenses} />
+      </div>
+
       <FloatingAddExpense onAddExpense={onAddExpense} />
     </div>
   );
