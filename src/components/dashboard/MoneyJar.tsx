@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/useLanguage';
 
-function JarIcon({ className }: { className?: string }) {
+function JarIcon({ className, clipId }: { className?: string; clipId: string }) {
     return (
         <svg
             className={className}
@@ -18,6 +18,12 @@ function JarIcon({ className }: { className?: string }) {
             strokeLinecap="round"
             strokeLinejoin="round"
         >
+            <defs>
+                <clipPath id={clipId}>
+                    <path d="M30 22C30 22 20 32 20 80V168C20 173.523 24.4772 178 30 178H110C115.523 178 120 173.523 120 168V80C120 32 110 22 110 22H30Z" />
+                </clipPath>
+            </defs>
+
             {/* Jar opening */}
             <path d="M40 2H100" />
             <path d="M30 2V12C30 17.5228 34.4772 22 40 22H100C105.523 22 110 17.5228 110 12V2" />
@@ -36,6 +42,7 @@ interface MoneyJarProps {
 
 export function MoneyJar({ totalBudget, totalSpent }: MoneyJarProps) {
     const { t } = useLanguage();
+    const clipId = useMemo(() => `jar-clip-${Math.random().toString(36).substring(7)}`, []);
 
     const { remainingPercentage, statusColor, remainingAmount } = useMemo(() => {
         if (totalBudget <= 0) {
@@ -57,8 +64,10 @@ export function MoneyJar({ totalBudget, totalSpent }: MoneyJarProps) {
         };
     }, [totalBudget, totalSpent]);
 
-    const jarHeight = 156; // Corresponds to the jar body height inside the SVG viewbox (178 - 22)
-    const waterHeight = (remainingPercentage / 100) * jarHeight;
+    const jarBodyHeight = 156; // Height of the jar body path (178 - 22)
+    const waterHeight = (remainingPercentage / 100) * jarBodyHeight;
+    const waterYPosition = 22 + (jarBodyHeight - waterHeight);
+
 
     return (
         <Card>
@@ -67,18 +76,17 @@ export function MoneyJar({ totalBudget, totalSpent }: MoneyJarProps) {
                 <CardDescription>A visual representation of your remaining budget.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center gap-4 h-64">
-                <div className="relative">
-                    <JarIcon className="w-28 h-auto text-foreground/50" />
+                <div className="relative w-28 h-[180px]">
+                    <JarIcon className="absolute inset-0 w-full h-full text-foreground/50" clipId={clipId} />
                     <div 
-                        className="absolute bottom-[2px] left-[2px] right-[2px] overflow-hidden rounded-b-[10px]"
-                        style={{ height: `${jarHeight}px` }}
+                        className="absolute inset-0"
+                        style={{ clipPath: `url(#${clipId})` }}
                     >
                         <div
                             className={cn('absolute bottom-0 w-full transition-all duration-700 ease-in-out', statusColor)}
-                            style={{ height: `${waterHeight}px` }}
+                            style={{ height: `${waterHeight}px`, top: `${waterYPosition}px` }}
                         >
-                            {/* Optional wave animation */}
-                            <div className="absolute -bottom-1 w-[200%] h-4 bg-white/20 opacity-50 rounded-[50%] animate-pulse"/>
+                             <div className="absolute -bottom-1 w-[200%] h-4 bg-white/20 opacity-50 rounded-[50%] animate-pulse"/>
                         </div>
                     </div>
                 </div>
