@@ -15,6 +15,7 @@ import jsPDF from 'jspdf';
 import { CATEGORIES } from '@/lib/constants';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { subDays, format } from 'date-fns';
 
 interface DashboardClientProps {
   initialData: {
@@ -120,6 +121,21 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         description: t('reportGeneratedDesc'),
     });
   }
+
+  const dailyChartData = useMemo(() => {
+    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
+    
+    return last7Days.map(day => {
+      const dateStr = format(day, 'yyyy-MM-dd');
+      const dayExpenses = expenses.filter(e => format(e.date, 'yyyy-MM-dd') === dateStr);
+      const total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+      return {
+        date: format(day, 'EEE'),
+        fullDate: format(day, 'MMM d'),
+        total: total,
+      };
+    });
+  }, [expenses]);
   
   if (!monthlyInfo) {
       return <p>Loading dashboard...</p>
@@ -145,7 +161,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <DailyExpensesChart expenses={expenses} />
+          <DailyExpensesChart data={dailyChartData} />
         </div>
         <div className="lg:col-span-2">
           <CategorySpendPieChart expenses={expenses} />
