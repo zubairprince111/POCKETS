@@ -1,4 +1,4 @@
-import { Car, MoreHorizontal, ShoppingBag, Sparkles, Ticket, UtensilsCrossed, Wifi } from 'lucide-react';
+import { Car, Home, MoreHorizontal, ShoppingBag, Sparkles, Ticket, UtensilsCrossed, Wifi } from 'lucide-react';
 import type { ExpenseCategory } from './types';
 
 export const CATEGORIES: {
@@ -9,6 +9,7 @@ export const CATEGORIES: {
   { value: 'food', labelKey: 'food', icon: UtensilsCrossed },
   { value: 'transport', labelKey: 'transport', icon: Car },
   { value: 'internet', labelKey: 'internet', icon: Wifi },
+  { value: 'rent', labelKey: 'rent', icon: Home },
   { value: 'personalCare', labelKey: 'personalCare', icon: Sparkles },
   { value: 'entertainment', labelKey: 'entertainment', icon: Ticket },
   { value: 'others', labelKey: 'others', icon: MoreHorizontal },

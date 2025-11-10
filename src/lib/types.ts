@@ -4,6 +4,7 @@ export const expenseCategories = [
   'internet',
   'personalCare',
   'entertainment',
+  'rent',
   'others',
 ] as const;
 
