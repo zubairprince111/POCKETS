@@ -38,7 +38,7 @@ interface FloatingAddExpenseProps {
 
 export function FloatingAddExpense({ onAddExpense }: FloatingAddExpenseProps) {
   const [open, setOpen] = useState(false);
-  const [lastUsedCategory, setLastUsedCategory] = useState<ExpenseCategory>('food');
+  const [lastUsedCategory, setLastUsedCategory] = useState<ExpenseCategory>('others');
   const { t } = useLanguage();
 
   useEffect(() => {
