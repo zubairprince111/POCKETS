@@ -156,9 +156,8 @@ export function DashboardClient({
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive-outline">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    {t('deleteMonth')}
+                <Button variant="destructive-outline" size="icon" aria-label={t('deleteMonth')}>
+                    <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
