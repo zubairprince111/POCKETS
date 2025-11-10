@@ -37,5 +37,6 @@
   "expenseAddedDesc": "আপনার ব্যয় সফলভাবে রেকর্ড করা হয়েছে।",
   "budgetUpdated": "বাজেট আপডেট হয়েছে",
   "budgetUpdatedDesc": "আপনার মাসিক বাজেট সংরক্ষণ করা হয়েছে।",
-  "deleteMonth": "মাস মুছুন"
+  "deleteMonth": "মাস মুছুন",
+  "editBudget": "বাজেট সম্পাদনা করুন"
 }

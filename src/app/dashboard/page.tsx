@@ -1,7 +1,7 @@
 'use client'
 
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
-import { useUser, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useUser, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
 import { collection, query, where, Timestamp, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import type { Expense, MonthlyInfo } from '@/lib/types';
@@ -114,6 +114,23 @@ export default function DashboardPage() {
     });
   }, [user, firestore, monthStr, t, toast]);
 
+  const handleUpdateBudget = useCallback((budgetData: { monthlyBudget: number, monthlyFixedCost: number }) => {
+    if (!user || !firestore || !monthlyInfo) return;
+
+    const monthlyInfoRef = doc(firestore, `users/${user.uid}/monthlyInfo`, monthlyInfo.id);
+
+    setDocumentNonBlocking(monthlyInfoRef, {
+      monthlyBudget: budgetData.monthlyBudget,
+      monthlyFixedCost: budgetData.monthlyFixedCost,
+    }, { merge: true });
+
+    toast({
+      title: t('budgetUpdated'),
+      description: t('budgetUpdatedDesc'),
+    });
+  }, [user, firestore, monthlyInfo, t, toast]);
+
+
   const handleDeleteMonth = useCallback(async () => {
     if (!user || !firestore || !monthlyInfo || !rawExpensesData) return;
 
@@ -179,6 +196,7 @@ export default function DashboardPage() {
       onNextMonth={handleNextMonth}
       selectedDate={selectedDate}
       onDeleteMonth={handleDeleteMonth}
+      onUpdateBudget={handleUpdateBudget}
     />
   );
 }

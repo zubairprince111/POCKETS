@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Download, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
@@ -19,6 +19,7 @@ import { StatCard } from './StatCard';
 import { DailyExpensesChart } from './DailyExpensesChart';
 import { CategorySpendPieChart } from './CategorySpendPieChart';
 import { AddExpenseDialog } from './AddExpenseDialog';
+import { EditBudgetDialog } from './EditBudgetDialog';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +38,7 @@ interface DashboardClientProps {
   expenses: Expense[];
   dailyChartData: DailyChartData[];
   onAddExpense: (newExpenseData: Omit<Expense, 'id' | 'userId'>) => void;
+  onUpdateBudget: (budgetData: { monthlyBudget: number; monthlyFixedCost: number }) => void;
   onPreviousMonth: () => void;
   onNextMonth: () => void;
   selectedDate: Date;
@@ -48,6 +50,7 @@ export function DashboardClient({
   expenses, 
   dailyChartData, 
   onAddExpense,
+  onUpdateBudget,
   onPreviousMonth,
   onNextMonth,
   selectedDate,
@@ -182,7 +185,11 @@ export function DashboardClient({
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <StatCard title={t('monthlyBudget')} value={formatCurrency(monthlyInfo.monthlyBudget)} />
+        <StatCard 
+          title={t('monthlyBudget')} 
+          value={formatCurrency(monthlyInfo.monthlyBudget)} 
+          action={<EditBudgetDialog monthlyInfo={monthlyInfo} onUpdateBudget={onUpdateBudget} />}
+        />
         <StatCard title={t('spentThisMonth')} value={formatCurrency(totalSpent)} />
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>

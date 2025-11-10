@@ -37,5 +37,6 @@
   "expenseAddedDesc": "Your expense has been successfully recorded.",
   "budgetUpdated": "Budget Updated",
   "budgetUpdatedDesc": "Your monthly budget has been saved.",
-  "deleteMonth": "Delete Month"
+  "deleteMonth": "Delete Month",
+  "editBudget": "Edit Budget"
 }
