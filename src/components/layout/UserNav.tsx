@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   DropdownMenu,
@@ -13,12 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, User as UserIcon } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAuth, useUser } from '@/firebase';
 
 export function UserNav() {
-  const avatarImage = PlaceHolderImages.find((img) => img.id === 'avatar-1');
   const { t } = useLanguage();
   const { user } = useUser();
   const auth = useAuth();
@@ -44,19 +41,13 @@ export function UserNav() {
           className="relative h-auto w-full justify-start gap-2 p-2 text-left hover:bg-sidebar-accent"
         >
           <Avatar className="h-8 w-8">
-            {user?.photoURL ? (
+            {user?.photoURL && (
               <AvatarImage
                 src={user.photoURL}
                 alt="User avatar"
               />
-            ) : avatarImage && (
-              <AvatarImage
-                src={avatarImage.imageUrl}
-                alt="User avatar"
-                data-ai-hint={avatarImage.imageHint}
-              />
             )}
-            <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+            <AvatarFallback>{getInitials(user?.displayName || user?.email)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{user?.displayName || 'User'}</p>
