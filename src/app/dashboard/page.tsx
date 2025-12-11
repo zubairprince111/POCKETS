@@ -6,7 +6,7 @@ import { collection, query, where, Timestamp, serverTimestamp, doc, writeBatch }
 import { useFirestore } from '@/firebase/provider';
 import type { Expense, MonthlyInfo } from '@/lib/types';
 import { useMemo, useState, useCallback } from 'react';
-import { format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns';
+import { format, startOfMonth, endOfMonth, addMonths, subMonths, getDaysInMonth, getDate, isSameMonth } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 import { BudgetSetup } from '@/components/dashboard/BudgetSetup';
@@ -57,6 +57,19 @@ export default function DashboardPage() {
     expenses.reduce((sum, expense) => sum + expense.amount, 0),
     [expenses]
   );
+
+  const dailyAverageSpending = useMemo(() => {
+    if (totalDailyExpenses === 0) return 0;
+    
+    const today = new Date();
+    // If the selected month is the current month, use today's date as the number of days passed.
+    if (isSameMonth(selectedDate, today)) {
+        return totalDailyExpenses / getDate(today);
+    }
+    
+    // If it's a past month, use the total number of days in that month.
+    return totalDailyExpenses / getDaysInMonth(selectedDate);
+  }, [totalDailyExpenses, selectedDate]);
   
   const totalSpent = useMemo(() => 
     totalDailyExpenses + (monthlyInfo?.monthlyFixedCost || 0),
@@ -91,7 +104,7 @@ export default function DashboardPage() {
       description: t('expenseAddedDesc'),
     });
 
-  }, [user, firestore, t, toast, monthlyInfo, language, totalSpent, expenses]);
+  }, [user, firestore, t, toast, monthlyInfo]);
 
   const handleBudgetSetup = useCallback((budgetData: { monthlyBudget: number, monthlyFixedCost: number }) => {
     if (!user || !firestore) return;
@@ -200,6 +213,7 @@ export default function DashboardPage() {
       onUpdateBudget={handleUpdateBudget}
       totalSpent={totalSpent}
       remainingBalance={remainingBalance}
+      dailyAverageSpending={dailyAverageSpending}
       isNextMonthInFuture={isNextMonthInFuture}
     />
   );

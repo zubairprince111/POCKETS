@@ -45,6 +45,7 @@ interface DashboardClientProps {
   onDeleteMonth: () => void;
   totalSpent: number;
   remainingBalance: number;
+  dailyAverageSpending: number;
   isNextMonthInFuture: boolean;
 }
 
@@ -59,6 +60,7 @@ export function DashboardClient({
   onDeleteMonth,
   totalSpent,
   remainingBalance,
+  dailyAverageSpending,
   isNextMonthInFuture
 }: DashboardClientProps) {
   const { t } = useLanguage();
@@ -175,13 +177,14 @@ export function DashboardClient({
             </AlertDialog>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard 
           title={t('monthlyBudget')} 
           value={formatCurrency(monthlyInfo.monthlyBudget)} 
           action={<EditBudgetDialog monthlyInfo={monthlyInfo} onUpdateBudget={onUpdateBudget} />}
         />
         <StatCard title={t('spentThisMonth')} value={formatCurrency(totalSpent)} />
+        <StatCard title={t('dailyAverageSpending')} value={formatCurrency(dailyAverageSpending)} />
         <StatCard title={t('remainingBalance')} value={formatCurrency(remainingBalance)} variant={remainingBalance < 0 ? 'destructive' : 'default'} />
       </div>
       
